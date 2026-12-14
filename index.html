@@ -37,7 +37,8 @@
         <p class="hero-intro">I build end-to-end web applications with clean architecture, scalable backend logic, and
           intuitive frontend experiences.</p>
         <div class="button-row"><a class="button button-primary" href="#projects">View My Work <span>↗</span></a><a
-            class="button button-secondary" href="../assets/Milan_kumar_resume.pdf" download>Download Resume
+            class="button button-secondary resume-download" href="./assets/resume_2.pdf" type="application/pdf"
+            download="Milan_Kumar_Resume.pdf">Download Resume
             <span>↓</span></a></div>
       </div>
       <div class="hero-visual reveal">
@@ -132,6 +133,12 @@
           <p>An end-to-end personnel management engine built from a blank slate. Includes internal attendance tracking,
             dynamic document processing, leave validation workflows, and automated, encrypted payslip generation sent
             directly to employees.</p>
+          <ul>
+            <li>Role-based HR and employee dashboards</li>
+            <li>Attendance analytics and monthly reports</li>
+            <li>Leave requests, reimbursements and payslips</li>
+            <li>Geo-tagged attendance with office/work modes</li>
+          </ul>
           <div class="tags project-tags"><span>React.js</span><span>Node.js</span><span>MongoDB</span><span>File
               Encryption</span></div>
           <div class="button-row"><button class="button button-secondary" data-project="hrms">View Screenshots
@@ -277,7 +284,8 @@
           <p>I'm always open to discussing new opportunities, interesting ideas, or potential collaborations.</p>
         </div>
         <div class="button-row"><a class="button button-primary" href="mailto:minkumar269@gmail.com">Get in Touch
-            <span>↗</span></a><a class="button button-secondary" href="../assets/Milan_kumar_resume.pdf" download>View
+            <span>↗</span></a><a class="button button-secondary resume-download" href="./assets/resume_2.pdf"
+            type="application/pdf" download="Milan_Kumar_Resume.pdf">View
             Resume <span>↓</span></a></div>
       </div>
     </section>
@@ -288,7 +296,8 @@
         <div><strong>Milan Kumar</strong><small>Full Stack Developer</small></div>
       </div>
       <nav><a href="#top">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a
-          href="../assets/Milan_kumar_resume.pdf">Resume</a><a href="#contact">Contact</a></nav>
+          href="./assets/resume_2.pdf" type="application/pdf" target="_blank" rel="noreferrer">Resume</a><a
+          href="#contact">Contact</a></nav>
       <div class="socials"><a href="https://github.com/" aria-label="GitHub">GH</a><a href="https://www.linkedin.com/"
           aria-label="LinkedIn">in</a><a href="mailto:minkumar269@gmail.com" aria-label="Email">@</a></div>
     </div>
@@ -306,7 +315,66 @@
     </div>
   </div>
   <script>
-    const galleries = { hrms: ['images/hrms1.png', 'images/hrms2.png', 'images/hrms3.png','images/hrms4.png','images/hrms5.png','images/hrms6.png','images/hrms7.png'], stepintool: ['images/stepintool1.png', 'images/stepintool2.png', 'images/stepintool3.png', 'images/stepintool4.png'], cloudbackup: ['images/cloudbackup1.png', 'images/cloudbackup2.png', 'images/cloudbackup3.png', 'images/cloudbackup4.png', 'images/cloudbackup5.png', 'images/cloudbackup6.png'] }; const titles = { hrms: 'HRMS Portal', stepintool: 'UndistractMe', cloudbackup: 'Email Backup Platform' }; let active = null, index = 0; const modal = document.getElementById('projectModal'), mainImg = document.getElementById('modalMainImage'), thumbs = document.getElementById('modalThumbs'); function render() { const imgs = galleries[active]; mainImg.src = imgs[index]; thumbs.innerHTML = imgs.map((src, i) => `<button class="thumb ${i === index ? 'active' : ''}" data-index="${i}"><img src="${src}" alt="Screenshot ${i + 1}"></button>`).join(''); thumbs.querySelectorAll('.thumb').forEach(b => b.onclick = () => { index = +b.dataset.index; render() }) } function openGallery(key) { active = key; index = 0; document.getElementById('modalTitle').textContent = titles[key]; render(); modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('no-scroll') } function closeGallery() { modal.classList.remove('show'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('no-scroll') } document.querySelectorAll('[data-project]').forEach(el => el.addEventListener('click', () => openGallery(el.dataset.project))); document.getElementById('closeModal').onclick = closeGallery; modal.onclick = e => { if (e.target === modal) closeGallery() }; document.getElementById('prevBtn').onclick = () => { index = (index - 1 + galleries[active].length) % galleries[active].length; render() }; document.getElementById('nextBtn').onclick = () => { index = (index + 1) % galleries[active].length; render() }; document.addEventListener('keydown', e => { if (!modal.classList.contains('show')) return; if (e.key === 'Escape') closeGallery(); if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click(); if (e.key === 'ArrowRight') document.getElementById('nextBtn').click() }); const menuBtn = document.getElementById('menuBtn'), mobileMenu = document.getElementById('mobileMenu'); menuBtn.onclick = () => { const open = mobileMenu.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open) }; mobileMenu.querySelectorAll('a').forEach(a => a.onclick = () => mobileMenu.classList.remove('open')); const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target) } }), { threshold: .12 }); document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    document.querySelectorAll('.resume-download').forEach(link => {
+      link.addEventListener('click', async event => {
+        event.preventDefault();
+
+        try {
+          const response = await fetch(link.href);
+          if (!response.ok) throw new Error(`Resume request failed: ${response.status}`);
+
+          const data = await response.arrayBuffer();
+          const bytes = new Uint8Array(data);
+          const signature = String.fromCharCode(...bytes.slice(0, 5));
+          if (signature !== '%PDF-') throw new Error('The resume URL did not return a PDF');
+
+          const blob = new Blob([data], { type: 'application/pdf' });
+          const objectUrl = URL.createObjectURL(blob);
+          const downloadLink = document.createElement('a');
+          downloadLink.href = objectUrl;
+          downloadLink.download = 'Milan_Kumar_Resume.pdf';
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          downloadLink.remove();
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        } catch (error) {
+          console.error(error);
+          window.open(link.href, '_blank', 'noopener,noreferrer');
+        }
+      });
+    });
+  </script>
+  <script>
+    const galleries = {
+      hrms: ['images/hrms1.png', 'images/hrms2.png', 'images/hrms3.png', 'images/hrms4.png', 'images/hrms5.png', 'images/hrms6.png', 'images/hrms7.png'],
+      stepintool: ['images/stepintool1.png', 'images/stepintool2.png', 'images/stepintool3.png', 'images/stepintool4.png'],
+      cloudbackup: ['images/cloudbackup1.png', 'images/cloudbackup2.png', 'images/cloudbackup3.png', 'images/cloudbackup4.png', 'images/cloudbackup5.png', 'images/cloudbackup6.png']
+    };
+    const titles = { hrms: 'HRMS Portal', stepintool: 'UndistractMe', cloudbackup: 'Email Backup Platform' };
+    const hrmsDetails = [
+      'Portal access for HR and employee dashboards',
+      'HR dashboard with attendance, leave and reimbursement overview',
+      'Employee attendance analytics and monthly records',
+      'Personal employee dashboard with leave balance and celebrations',
+      'Detailed attendance analysis by department',
+      'Office, home and other work modes',
+      'Geo-tagged attendance with live location marking'
+    ];
+    let active = null, index = 0;
+    const modal = document.getElementById('projectModal'),
+      mainImg = document.getElementById('modalMainImage'),
+      thumbs = document.getElementById('modalThumbs');
+    function render() {
+      const imgs = galleries[active];
+      mainImg.src = imgs[index];
+      mainImg.alt = active === 'hrms' ? hrmsDetails[index] : `${titles[active]} screenshot ${index + 1}`;
+      thumbs.innerHTML = imgs.map((src, i) => `<button class="thumb ${i === index ? 'active' : ''}" data-index="${i}" aria-label="View screenshot ${i + 1}"><img src="${src}" alt="${active === 'hrms' ? hrmsDetails[i] : `Screenshot ${i + 1}`}"></button>`).join('');
+      thumbs.querySelectorAll('.thumb').forEach(b => b.onclick = () => { index = +b.dataset.index; render() });
+      document.getElementById('modalTitle').textContent = active === 'hrms'
+        ? `HRMS Portal · ${hrmsDetails[index]}`
+        : titles[active];
+    }
+    function openGallery(key) { active = key; index = 0; render(); modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('no-scroll') } function closeGallery() { modal.classList.remove('show'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('no-scroll') } document.querySelectorAll('[data-project]').forEach(el => el.addEventListener('click', () => openGallery(el.dataset.project))); document.getElementById('closeModal').onclick = closeGallery; modal.onclick = e => { if (e.target === modal) closeGallery() }; document.getElementById('prevBtn').onclick = () => { index = (index - 1 + galleries[active].length) % galleries[active].length; render() }; document.getElementById('nextBtn').onclick = () => { index = (index + 1) % galleries[active].length; render() }; document.addEventListener('keydown', e => { if (!modal.classList.contains('show')) return; if (e.key === 'Escape') closeGallery(); if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click(); if (e.key === 'ArrowRight') document.getElementById('nextBtn').click() }); const menuBtn = document.getElementById('menuBtn'), mobileMenu = document.getElementById('mobileMenu'); menuBtn.onclick = () => { const open = mobileMenu.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open) }; mobileMenu.querySelectorAll('a').forEach(a => a.onclick = () => mobileMenu.classList.remove('open')); const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target) } }), { threshold: .12 }); document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   </script>
   <script>document.querySelectorAll('.project-card h3').forEach(title => { if (title.textContent.trim() === 'LMS Portal') { const link = document.createElement('a'); link.className = 'mini-link'; link.href = 'https://academy.systoolsgroup.com/'; link.target = '_blank'; link.rel = 'noreferrer'; link.textContent = 'Visit LMS Portal ↗'; title.parentElement.appendChild(link) } });</script>
 </body>
